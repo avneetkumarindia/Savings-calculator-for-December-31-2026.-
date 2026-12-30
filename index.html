@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070e" />
+  <title>PulseVault — Interactive Money Flow &amp; Wealth Studio</title>
+  <style>
+    :root {
+      --bg: #05070e;
+      --bg-elev: #0c111f;
+      --panel: rgba(15, 22, 39, 0.78);
+      --panel-solid: #101729;
+      --line: rgba(148, 163, 184, 0.16);
+      --line-strong: rgba(148, 163, 184, 0.30);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --bank1: #38bdf8;
+      --bank1-soft: rgba(56, 189, 248, 0.14);
+      --bank2: #34d399;
+      --bank2-soft: rgba(52, 211, 153, 0.14);
+      --bank3: #fbbf24;
+      --bank3-soft: rgba(251, 191, 36, 0.14);
+      --exp: #fb7185;
+      --exp-soft: rgba(251, 113, 133, 0.14);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      overflow-x: hidden;
+      background:
+        radial-gradient(900px 500px at 10% -5%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(800px 500px at 90% 5%, rgba(52, 211, 153, 0.13), transparent 60%),
+        radial-gradient(700px 500px at 50% 100%, rgba(167, 139, 250, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--bank1);
+      outline-offset: 2px;
+    }
+
+    body.privacy .money { filter: blur(8px); -webkit-user-select: none; user-select: none; }
+    .money { transition: filter .2s ease; font-family: var(--mono); }
+
+    .shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 18px;
+      min-height: 100vh;
+    }
+    @media (max-width: 1060px) { .shell { grid-template-columns: minmax(0, 1fr); } }
+
+    .rail {
+      background: var(--panel);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow);
+      height: fit-content;
+      position: sticky;
+      top: 18px;
+    }
+    @media (max-width: 1060px) { .rail { position: static; } }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--bank1), var(--bank2));
+      display: grid; place-items: center;
+      color: #03111c; font-weight: 900; font-size: 1.35rem;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.3);
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.72rem; color: var(--muted); }
+
+    .nav-list { display: flex; flex-direction: column; gap: 5px; }
+    @media (max-width: 1060px) {
+      .nav-list { flex-direction: row; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+      .nav-btn { flex: 0 0 auto; white-space: nowrap; gap: 8px; }
+    }
+    .nav-btn {
+      width: 100%; border: 1px solid transparent; background: transparent;
+      color: var(--muted); padding: 10px 13px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 600; font-size: 0.85rem; cursor: pointer;
+      transition: all .2s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(52,211,153,0.16));
+      border-color: rgba(56,189,248,0.38);
+      color: #fff;
+    }
+
+    .xp-card {
+      background: rgba(8, 12, 24, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .xp-badge {
+      font-size: 0.66rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: .06em; padding: 3px 8px; border-radius: 999px;
+      background: var(--bank2-soft); color: var(--bank2);
+    }
+    .xp-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, var(--bank1), var(--bank2), var(--bank3)); border-radius: 999px; transition: width .35s ease; }
+
+    .rail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .btn {
+      border: 1px solid var(--line-strong);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .18s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn:hover:not(:disabled) { background: rgba(255,255,255,0.11); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--bank1), var(--bank2));
+      color: #03111c; border-color: transparent;
+    }
+    .btn-danger { background: var(--exp-soft); color: var(--exp); border-color: rgba(251,113,133,0.3); }
+    .btn-violet { background: var(--violet-soft); color: var(--violet); border-color: rgba(167,139,250,0.3); }
+
+    .main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+    .hero {
+      background: var(--panel);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+
+    .eyebrow {
+      font-size: 0.72rem; font-weight: 800; letter-spacing: .09em;
+      text-transform: uppercase; color: var(--bank1); margin-bottom: 6px;
+    }
+    .hero-num {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      font-weight: 900; letter-spacing: -0.04em; line-height: 1.05;
+      background: linear-gradient(90deg, #fff, #7dd3fc, #6ee7b7);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-sub { font-size: 0.85rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+
+    .salary-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .input-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(5, 8, 18, 0.85);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .input-pill span { color: var(--bank1); font-weight: 800; }
+    .input-pill input {
+      background: transparent; border: none; outline: none; color: #fff;
+      font-family: var(--mono); font-size: 1.02rem; font-weight: 800; width: 110px;
+    }
+
+    .pipeline { display: flex; flex-direction: column; gap: 9px; }
+    .pipe-step {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(6, 10, 20, 0.75);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--c, var(--bank1));
+      border-radius: 13px;
+      padding: 10px 14px;
+    }
+    .pipe-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .pipe-val { font-size: 0.98rem; font-weight: 800; white-space: nowrap; }
+
+    .view { display: none; animation: fadeUp .25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 980px) { .grid-2, .grid-2-eq, .grid-3 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 1rem; font-weight: 800; letter-spacing: -0.015em; }
+    .card-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .tug-bar {
+      height: 22px; border-radius: 999px; overflow: hidden;
+      display: flex; border: 1px solid var(--line-strong);
+      background: #0a0f1d; margin: 12px 0;
+    }
+    .tug-b2 { background: linear-gradient(90deg, #10b981, #34d399); transition: width .2s ease; }
+    .tug-b3 { background: linear-gradient(90deg, #f59e0b, #fbbf24); transition: width .2s ease; }
+
+    input[type="range"] {
+      width: 100%; height: 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.1); -webkit-appearance: none; appearance: none; outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      background: #fff; border: 4px solid var(--bank2);
+      box-shadow: 0 2px 12px rgba(52,211,153,0.55); cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; border: 4px solid var(--bank2);
+      box-shadow: 0 2px 12px rgba(52,211,153,0.55); cursor: pointer;
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .quick-chip {
+      border: 1px solid var(--line); background: rgba(255,255,255,0.04);
+      color: var(--text); border-radius: 999px; padding: 6px 11px;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all .18s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .quick-chip:hover { border-color: var(--bank1); background: var(--bank1-soft); }
+    .quick-chip.active { border-color: var(--bank1); background: var(--bank1-soft); color: var(--bank1); }
+    .chip-del { opacity: 0.65; font-size: 0.68rem; }
+    .chip-del:hover { opacity: 1; color: var(--exp); }
+
+    .badge {
+      font-size: 0.66rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); color: var(--muted); text-transform: uppercase; letter-spacing: .04em;
+    }
+    .badge-ok { background: var(--bank2-soft); color: var(--bank2); }
+    .badge-warn { background: var(--bank3-soft); color: var(--bank3); }
+    .badge-danger { background: var(--exp-soft); color: var(--exp); }
+    .badge-info { background: var(--bank1-soft); color: var(--bank1); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); }
+
+    .exp-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; max-height: 410px; overflow-y: auto; padding-right: 2px; }
+    .exp-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 13px;
+      background: rgba(6, 10, 20, 0.7); border: 1px solid var(--line);
+    }
+    .exp-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .exp-name { font-weight: 700; font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .exp-pct { font-size: 0.69rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .exp-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .exp-input {
+      width: 82px; padding: 6px 8px; border-radius: 9px;
+      border: 1px solid var(--line-strong); background: #080d1a;
+      color: #fff; font-family: var(--mono); font-weight: 700; text-align: right;
+    }
+
+    .add-form { display: grid; grid-template-columns: 1.3fr 0.9fr 0.9fr auto; gap: 8px; }
+    .add-form-3 { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 8px; }
+    .add-form-ledger { display: grid; grid-template-columns: 1fr 0.85fr 0.9fr 0.85fr 0.9fr 1.2fr auto; gap: 8px; }
+    @media (max-width: 900px) {
+      .add-form, .add-form-ledger { grid-template-columns: 1fr 1fr; }
+      .add-form button, .add-form-ledger button { grid-column: 1 / -1; }
+    }
+    @media (max-width: 600px) { .add-form-3 { grid-template-columns: 1fr 1fr; } .add-form-3 button { grid-column: 1 / -1; } }
+
+    .text-in, .select-in {
+      background: #080d1a; border: 1px solid var(--line-strong);
+      border-radius: 11px; padding: 9px 11px; color: #fff; outline: none; min-width: 0; font-size: 0.82rem;
+    }
+    .select-in option { background: #0c111f; color: #fff; }
+
+    .vault-card {
+      background: rgba(8, 12, 24, 0.78);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--vc, var(--bank1));
+      border-radius: 18px;
+      padding: 18px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .vault-amt { font-size: 1.65rem; font-weight: 900; letter-spacing: -0.03em; }
+    .vault-meta { display: flex; justify-content: space-between; font-size: 0.77rem; color: var(--muted); padding-top: 6px; border-top: 1px dashed var(--line); }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 14px; background: rgba(6,10,20,0.68); }
+    table { width: 100%; border-collapse: collapse; min-width: 920px; font-size: 0.8rem; }
+    table.compact { min-width: 560px; }
+    th { text-align: left; padding: 11px 10px; font-size: 0.67rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--line-strong); }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+    .t-in { width: 76px; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--line-strong); background: #090e1b; color: #fff; font-family: var(--mono); text-align: right; font-size: 0.78rem; }
+    .t-note { width: 150px; padding: 5px 7px; border-radius: 8px; border: 1px solid var(--line-strong); background: #090e1b; color: #fff; font-size: 0.76rem; }
+
+    .goal-card {
+      padding: 12px; border-radius: 14px;
+      background: rgba(6, 10, 20, 0.72); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .goal-bar { height: 9px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .goal-fill { height: 100%; background: linear-gradient(90deg, var(--bank2), var(--bank1)); border-radius: 999px; transition: width .25s ease; }
+
+    .streak-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 5px; margin-top: 10px; }
+    .day-cell {
+      aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03); color: var(--muted);
+      font-size: 0.7rem; font-weight: 700; cursor: pointer; display: grid; place-items: center;
+      transition: all .15s ease;
+    }
+    .day-cell.nospend { background: linear-gradient(135deg, var(--bank2), var(--bank1)); color: #03111c; border-color: transparent; font-weight: 900; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 999;
+      background: #0f172a; border: 1px solid var(--bank2); color: #fff;
+      padding: 11px 16px; border-radius: 12px; font-size: 0.82rem; font-weight: 700;
+      transform: translateY(80px); opacity: 0; pointer-events: none; transition: all .25s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Sidebar Navigation Rail -->
+    <aside class="rail">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">₹</div>
+        <div>
+          <h1>PulseVault</h1>
+          <p>Bank 1 → Bank 2 &amp; Bank 3</p>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Dashboard sections">
+        <button type="button" class="nav-btn active" data-view="cockpit"><span>⚡ Live Cockpit</span><span>1</span></button>
+        <button type="button" class="nav-btn" data-view="vaults"><span>🏦 3-Bank Flow</span><span>2</span></button>
+        <button type="button" class="nav-btn" data-view="roadmap"><span>📅 12-Month Map</span><span>3</span></button>
+        <button type="button" class="nav-btn" data-view="quests"><span>🎯 Goals &amp; Sim</span><span>4</span></button>
+        <button type="button" class="nav-btn" data-view="ledger"><span>📒 Income &amp; Ledger</span><span>5</span></button>
+        <button type="button" class="nav-btn" data-view="bills"><span>🧾 Bills &amp; Budgets</span><span>6</span></button>
+        <button type="button" class="nav-btn" data-view="wealth"><span>💎 Wealth &amp; Debt</span><span>7</span></button>
+      </nav>
+
+      <div class="xp-card">
+        <div class="xp-top">
+          <span style="font-size:0.78rem; font-weight:800;">Saver Level</span>
+          <span class="xp-badge" id="saver-tier">PRO SAVER</span>
+        </div>
+        <div style="font-size:0.74rem; color:var(--muted);" id="saver-msg">Saving 34.8% of total inflow</div>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:70%;"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--muted);">
+          <span>Health Score</span>
+          <strong style="color:#fff;" id="health-score">86 / 100</strong>
+        </div>
+      </div>
+
+      <div class="rail-actions">
+        <button type="button" class="btn" id="privacy-btn">👁 Privacy</button>
+        <button type="button" class="btn" id="undo-btn" disabled title="Undo last change">↩ Undo</button>
+        <button type="button" class="btn" id="csv-btn">⬇ CSV</button>
+        <button type="button" class="btn" id="backup-btn">💾 Backup</button>
+        <button type="button" class="btn btn-violet" id="import-btn">📂 Restore</button>
+        <button type="button" class="btn btn-danger" id="reset-btn">↺ Reset</button>
+      </div>
+      <input type="file" id="import-file" accept=".json,application/json" class="sr-only" aria-label="Import PulseVault JSON backup" />
+    </aside>
+
+    <main class="main">
+      <!-- Persistent Hero Pipeline Summary -->
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Total Net Inflow (Bank 1) → Remaining Savings Pool</div>
+          <div class="hero-num money" id="hero-remaining">₹8,700</div>
+          <div class="hero-sub">
+            Remaining every month after <strong style="color:var(--exp);" class="money" id="hero-exp">₹16,300</strong> in expenses
+            <span id="hero-tax-note"></span>
+            &amp; including <strong style="color:var(--bank2);" class="money" id="hero-side">₹0</strong> side income.
+          </div>
+          <div class="salary-box">
+            <div class="input-pill">
+              <span>₹</span>
+              <input type="number" id="salary-input" min="0" step="500" value="25000" aria-label="Monthly Salary in Bank 1" />
+            </div>
+            <button type="button" class="btn btn-primary" id="preset-25k">25K</button>
+            <button type="button" class="btn" id="preset-40k">40K</button>
+            <button type="button" class="btn" id="preset-60k">60K</button>
+          </div>
+        </div>
+
+        <div class="pipeline">
+          <div class="pipe-step" style="--c: var(--bank1);">
+            <span class="pipe-label">1. Bank 1 Net Inflow</span>
+            <span class="pipe-val money" style="color:var(--bank1);" id="pipe-b1">₹25,000</span>
+          </div>
+          <div class="pipe-step" style="--c: var(--exp);">
+            <span class="pipe-label">2. Total Expenses (Bank 1)</span>
+            <span class="pipe-val money" style="color:var(--exp);" id="pipe-exp">-₹16,300</span>
+          </div>
+          <div class="pipe-step" style="--c: var(--bank2);">
+            <span class="pipe-label">3. Bank 2 Savings (<span id="pipe-b2-pct">60%</span>)</span>
+            <span class="pipe-val money" style="color:var(--bank2);" id="pipe-b2">₹5,220</span>
+          </div>
+          <div class="pipe-step" style="--c: var(--bank3);">
+            <span class="pipe-label">4. Bank 3 Savings (<span id="pipe-b3-pct">40%</span>)</span>
+            <span class="pipe-val money" style="color:var(--bank3);" id="pipe-b3">₹3,480</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: LIVE COCKPIT -->
+      <section class="view active" id="view-cockpit">
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Horizon Progress Tracker (1M / 3M / 6M / 12M)</div>
+              <div class="card-sub">Switch timeframe to inspect separate savings &amp; expense progress by bank</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="horizon-tabs">
+              <button type="button" class="btn btn-primary" data-h="1">1 Month</button>
+              <button type="button" class="btn" data-h="3">3 Months</button>
+              <button type="button" class="btn" data-h="6">6 Months</button>
+              <button type="button" class="btn" data-h="12">12 Months</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="exp-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+                <span style="color:var(--bank1); font-weight:800;">Bank 1 (Expense / Inflow)</span>
+                <strong class="money" id="cp-b1-val">₹16,300</strong>
+              </div>
+              <div class="goal-bar"><div class="goal-fill" id="cp-b1-bar" style="width:65%; background:var(--exp);"></div></div>
+              <div style="font-size:0.72rem; color:var(--muted);" id="cp-b1-sub">65.2% of inflow used on expenses</div>
+            </div>
+            <div class="exp-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+                <span style="color:var(--bank2); font-weight:800;">Bank 2 Savings Progress</span>
+                <strong class="money" id="cp-b2-val">₹5,220</strong>
+              </div>
+              <div class="goal-bar"><div class="goal-fill" id="cp-b2-bar" style="width:60%; background:var(--bank2);"></div></div>
+              <div style="font-size:0.72rem; color:var(--muted);" id="cp-b2-sub">60% share of savings pool</div>
+            </div>
+            <div class="exp-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+                <span style="color:var(--bank3); font-weight:800;">Bank 3 Savings Progress</span>
+                <strong class="money" id="cp-b3-val">₹3,480</strong>
+              </div>
+              <div class="goal-bar"><div class="goal-fill" id="cp-b3-bar" style="width:40%; background:var(--bank3);"></div></div>
+              <div style="font-size:0.72rem; color:var(--muted);" id="cp-b3-sub">40% share of savings pool</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Bank 1 Expense Control</div>
+                <div class="card-sub">Filter by category tag, edit amounts live, or manage custom quick-add chips</div>
+              </div>
+              <div style="font-size:0.8rem; color:var(--exp); font-weight:800;" class="money" id="list-total">Total: ₹16,300</div>
+            </div>
+
+            <!-- Category Filter Pills (Feature 2) -->
+            <div class="chip-row" id="cat-filter-row" aria-label="Filter expenses by category"></div>
+
+            <!-- Custom Quick-Add Templates (Feature 14) -->
+            <div class="chip-row" id="quick-chips-row"></div>
+            <form class="add-form-3" id="quick-add-form" style="margin-bottom:12px;">
+              <input class="text-in" id="qa-name" type="text" placeholder="New quick chip (e.g. Coffee)" required />
+              <input class="text-in" id="qa-amt" type="number" min="1" step="50" placeholder="₹ Amount" required />
+              <button class="btn" type="submit">+ Save Chip</button>
+            </form>
+
+            <div class="exp-list" id="exp-list"></div>
+
+            <form class="add-form" id="add-form">
+              <input class="text-in" id="new-name" type="text" placeholder="New expense (e.g. Fuel)" required />
+              <input class="text-in" id="new-amt" type="number" min="1" step="50" placeholder="Amount ₹" required />
+              <select class="select-in" id="new-cat" aria-label="Expense category">
+                <option value="Fixed">Fixed</option>
+                <option value="Essentials">Essentials</option>
+                <option value="Variable">Variable</option>
+                <option value="Wants">Wants</option>
+                <option value="Investments">Investments</option>
+                <option value="Tax">Tax</option>
+              </select>
+              <button class="btn btn-primary" type="submit">+ Add</button>
+            </form>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Surplus Split Tug-of-War</div>
+                  <div class="card-sub">Slide to divide savings between Bank 2 &amp; Bank 3</div>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:800; gap:8px; flex-wrap:wrap;">
+                <span style="color:var(--bank2);">Bank 2: <span id="tug-b2-lbl">60%</span> (<span class="money" id="tug-b2-amt">₹5,220</span>)</span>
+                <span style="color:var(--bank3);">Bank 3: <span id="tug-b3-lbl">40%</span> (<span class="money" id="tug-b3-amt">₹3,480</span>)</span>
+              </div>
+              <div class="tug-bar">
+                <div class="tug-b2" id="tug-b2-bar" style="width:60%;"></div>
+                <div class="tug-b3" id="tug-b3-bar" style="width:40%;"></div>
+              </div>
+              <input type="range" id="split-slider" min="0" max="100" step="5" value="60" aria-label="Bank 2 savings share percentage" />
+              <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted); margin-top:10px; gap:8px; flex-wrap:wrap;">
+                <span>Daily Safe-to-Spend: <strong style="color:#fff;" class="money" id="daily-safe">₹290</strong></span>
+                <span>12-Mo Total: <strong style="color:var(--bank2);" class="money" id="yr-total">₹1,04,400</strong></span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Interactive Expense Ring</div>
+                  <div class="card-sub" id="ring-caption">Hover any slice to inspect share</div>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:center; gap:18px; flex-wrap:wrap;">
+                <svg id="ring-svg" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Expense breakdown ring chart"></svg>
+                <div id="ring-legend" style="display:flex; flex-direction:column; gap:6px; min-width:160px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 3, 6, 15 Row -->
+        <div class="grid-3">
+          <!-- Feature 3: 50/30/20 Ratio Analyzer -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">50/30/20 Ratio Analyzer</div>
+                <div class="card-sub">Needs / Wants / Savings vs custom targets</div>
+              </div>
+            </div>
+            <div id="ratio-bars" style="display:flex; flex-direction:column; gap:11px;"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:12px;">
+              <label style="font-size:0.68rem; color:var(--muted);">Needs %<input class="t-in" style="width:100%; margin-top:3px;" type="number" id="tgt-needs" min="0" max="100" /></label>
+              <label style="font-size:0.68rem; color:var(--muted);">Wants %<input class="t-in" style="width:100%; margin-top:3px;" type="number" id="tgt-wants" min="0" max="100" /></label>
+              <label style="font-size:0.68rem; color:var(--muted);">Save %<input class="t-in" style="width:100%; margin-top:3px;" type="number" id="tgt-save" min="0" max="100" /></label>
+            </div>
+          </div>
+
+          <!-- Feature 6: Spending Velocity & Burn Rate Gauge -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Burn Rate &amp; Velocity</div>
+                <div class="card-sub">Daily average spend &amp; end-of-month forecast</div>
+              </div>
+              <span class="badge" id="burn-badge">ON TRACK</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+              <div class="exp-row"><span style="font-size:0.8rem; color:var(--muted);">Daily Avg Spend (Ledger + Fixed)</span><strong class="money" id="burn-daily">₹0</strong></div>
+              <div class="exp-row"><span style="font-size:0.8rem; color:var(--muted);">Projected Month-End Spend</span><strong class="money" id="burn-proj">₹0</strong></div>
+              <div class="exp-row"><span style="font-size:0.8rem; color:var(--muted);">Projected Surplus / Deficit</span><strong class="money" id="burn-diff">₹0</strong></div>
+            </div>
+          </div>
+
+          <!-- Feature 15: No-Spend Day Streak Tracker -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">No-Spend Day Streak</div>
+                <div class="card-sub">Tap days with ₹0 discretionary spend</div>
+              </div>
+              <span class="badge badge-ok" id="streak-badge">0 Day Streak</span>
+            </div>
+            <div class="streak-grid" id="streak-grid" aria-label="No-spend days calendar grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: 3-BANK FLOW -->
+      <section class="view" id="view-vaults">
+        <div class="grid-3">
+          <div class="vault-card" style="--vc: var(--bank1);">
+            <span style="font-size:0.72rem; font-weight:800; color:var(--bank1); text-transform:uppercase;">Bank 1 • Salary &amp; Expenses</span>
+            <div class="vault-amt money" style="color:var(--bank1);" id="v-b1-amt">₹16,300</div>
+            <div style="font-size:0.8rem; color:var(--muted);">100% salary &amp; side income arrives here. All expenses deducted here.</div>
+            <div class="vault-meta"><span>Net Inflow</span><strong class="money" id="v-b1-in">₹25,000</strong></div>
+            <div class="vault-meta"><span>Total Expenses</span><strong class="money" style="color:var(--exp);" id="v-b1-exp">₹16,300</strong></div>
+            <div class="vault-meta"><span>Safety Buffer Kept</span><strong class="money" id="v-b1-buf">₹0</strong></div>
+          </div>
+
+          <div class="vault-card" style="--vc: var(--bank2);">
+            <span style="font-size:0.72rem; font-weight:800; color:var(--bank2); text-transform:uppercase;">Bank 2 • Savings Vault</span>
+            <div class="vault-amt money" style="color:var(--bank2);" id="v-b2-amt">₹5,220</div>
+            <div style="font-size:0.8rem; color:var(--muted);">Automatic transfer from Bank 1 surplus.</div>
+            <div class="vault-meta"><span>Share of Savings</span><strong id="v-b2-pct">60%</strong></div>
+            <div class="vault-meta"><span>12-Month Projection</span><strong class="money" style="color:var(--bank2);" id="v-b2-yr">₹62,640</strong></div>
+          </div>
+
+          <div class="vault-card" style="--vc: var(--bank3);">
+            <span style="font-size:0.72rem; font-weight:800; color:var(--bank3); text-transform:uppercase;">Bank 3 • Savings Vault</span>
+            <div class="vault-amt money" style="color:var(--bank3);" id="v-b3-amt">₹3,480</div>
+            <div style="font-size:0.8rem; color:var(--muted);">Second savings bucket from Bank 1 surplus.</div>
+            <div class="vault-meta"><span>Share of Savings</span><strong id="v-b3-pct">40%</strong></div>
+            <div class="vault-meta"><span>12-Month Projection</span><strong class="money" style="color:var(--bank3);" id="v-b3-yr">₹41,760</strong></div>
+          </div>
+        </div>
+
+        <div class="grid-2-eq" style="margin-top:18px;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Bank 1 Safety Buffer Cushion</div>
+                <div class="card-sub">Keep an extra buffer in Bank 1 before splitting savings</div>
+              </div>
+              <strong class="money" style="color:var(--bank1);" id="buf-lbl">₹0</strong>
+            </div>
+            <input type="range" id="buffer-slider" min="0" max="5000" step="250" value="0" aria-label="Bank 1 safety buffer amount" />
+          </div>
+
+          <!-- Feature 9: Monthly Tax / TDS Estimator -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Monthly Tax / TDS Estimator</div>
+                <div class="card-sub">Optional deduction affecting your net take-home pay</div>
+              </div>
+              <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="tax-enabled" /> Enable
+              </label>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:center;">
+              <select class="select-in" id="tax-mode" aria-label="Tax calculation mode">
+                <option value="pct">Percentage (%)</option>
+                <option value="flat">Flat Amount (₹)</option>
+              </select>
+              <input class="text-in money" id="tax-value" type="number" min="0" step="1" placeholder="Value" aria-label="Tax deduction value" />
+              <strong class="money" style="color:var(--exp);" id="tax-amt-lbl">-₹0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 13: Cash Flow Waterfall Chart (SVG) -->
+        <div class="card" style="margin-top:18px;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Cash Flow Waterfall Chart</div>
+              <div class="card-sub">Gross Income → Tax → Fixed → Variable → Buffer → Bank 2 &amp; Bank 3 Savings</div>
+            </div>
+          </div>
+          <svg id="waterfall-svg" viewBox="0 0 860 250" width="100%" height="250" role="img" aria-label="Monthly cash flow waterfall chart"></svg>
+        </div>
+      </section>
+
+      <!-- VIEW 3: 12-MONTH MAP -->
+      <section class="view" id="view-roadmap">
+        <div class="grid-3" style="margin-bottom:18px;">
+          <div class="vault-card" style="--vc: var(--bank1);">
+            <span style="font-size:0.72rem; font-weight:800; color:var(--bank1); text-transform:uppercase;">3-Month Horizon</span>
+            <div class="vault-amt money" style="color:var(--bank2);" id="h3-save">₹0</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Total Savings (B2 + B3)</div>
+            <div class="vault-meta"><span>Bank 1 Expense</span><strong class="money" style="color:var(--exp);" id="h3-b1-exp">₹0</strong></div>
+            <div class="vault-meta"><span>Bank 2 / Bank 3 Save</span><strong class="money" id="h3-b23">₹0 / ₹0</strong></div>
+          </div>
+          <div class="vault-card" style="--vc: var(--bank2);">
+            <span style="font-size:0.72rem; font-weight:800; color:var(--bank2); text-transform:uppercase;">6-Month Horizon</span>
+            <div class="vault-amt money" style="color:var(--bank2);" id="h6-save">₹0</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Total Savings (B2 + B3)</div>
+            <div class="vault-meta"><span>Bank 1 Expense</span><strong class="money" style="color:var(--exp);" id="h6-b1-exp">₹0</strong></div>
+            <div class="vault-meta"><span>Bank 2 / Bank 3 Save</span><strong class="money" id="h6-b23">₹0 / ₹0</strong></div>
+          </div>
+          <div class="vault-card" style="--vc: var(--bank3);">
+            <span style="font-size:0.72rem; font-weight:800; color:var(--bank3); text-transform:uppercase;">12-Month Horizon</span>
+            <div class="vault-amt money" style="color:var(--bank2);" id="h12-save">₹0</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Total Savings (B2 + B3)</div>
+            <div class="vault-meta"><span>Bank 1 Expense</span><strong class="money" style="color:var(--exp);" id="h12-b1-exp">₹0</strong></div>
+            <div class="vault-meta"><span>Bank 2 / Bank 3 Save</span><strong class="money" id="h12-b23">₹0 / ₹0</strong></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">12-Month Wealth Growth (Bank 2 + Bank 3)</div>
+              <div class="card-sub">Live bar chart updates as you add bonuses or unexpected costs below</div>
+            </div>
+          </div>
+          <svg id="bar-svg" viewBox="0 0 840 220" width="100%" height="220" role="img" aria-label="12-month cumulative savings bar chart"></svg>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th><th>Inflow (B1)</th><th>Bonus</th><th>B1 Expense</th><th>Unexpected</th>
+                  <th>B1 Save</th><th>B2 Save</th><th>B3 Save</th><th>Cumulative</th><th>Reflection Note</th>
+                </tr>
+              </thead>
+              <tbody id="map-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: GOALS & SIM -->
+      <section class="view" id="view-quests">
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">What-If Wealth Simulator</div>
+                <div class="card-sub">See how a salary hike or expense cut boosts 12-month savings</div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:6px;">
+                  <span>Salary Hike</span><strong id="sim-hike-lbl" style="color:var(--bank2);">+0%</strong>
+                </div>
+                <input type="range" id="sim-hike" min="0" max="50" step="1" value="0" aria-label="Salary hike percentage" />
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:6px;">
+                  <span>Monthly Expense Cut</span><strong id="sim-cut-lbl" style="color:var(--bank1);">₹0</strong>
+                </div>
+                <input type="range" id="sim-cut" min="0" max="5000" step="100" value="0" aria-label="Monthly expense cut amount" />
+              </div>
+              <div class="exp-row"><span>Simulated 12-Mo Savings</span><strong class="money" style="color:var(--bank2);" id="sim-total">₹1,04,400</strong></div>
+              <div class="exp-row"><span>Extra Gain vs Current</span><strong class="money" style="color:var(--bank3);" id="sim-gain">+₹0</strong></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Savings Quests (Goals)</div>
+                <div class="card-sub">Auto-calculated ETA based on your Bank 2 + Bank 3 savings</div>
+              </div>
+            </div>
+            <div id="goals-list" style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;"></div>
+            <form class="add-form-3" id="goal-form">
+              <input class="text-in" id="g-name" type="text" placeholder="Goal (e.g. Bike)" required />
+              <input class="text-in" id="g-amt" type="number" min="500" step="500" placeholder="Target ₹" required />
+              <button class="btn btn-primary" type="submit">+ Goal</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Feature 17: Annualized & 5-Year Expense Impact -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Annualized &amp; 5-Year Expense Impact</div>
+              <div class="card-sub">Long-term cost of each recurring monthly expense</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="compact">
+              <thead>
+                <tr><th>Expense</th><th>Category</th><th>Monthly</th><th>1 Year</th><th>3 Years</th><th>5 Years</th></tr>
+              </thead>
+              <tbody id="impact-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: INCOME & LEDGER (Features 1, 4, 5) -->
+      <section class="view" id="view-ledger">
+        <!-- Feature 1: Secondary / Side Income Streams Tracker -->
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Secondary / Side Income Streams</div>
+              <div class="card-sub">Freelance, dividends, rental, or part-time income added directly to Bank 1 inflow</div>
+            </div>
+            <strong class="money" style="color:var(--bank2);" id="side-total-lbl">Total: ₹0/mo</strong>
+          </div>
+          <div id="side-list" class="exp-list" style="max-height:240px;"></div>
+          <form class="add-form-3" id="side-form">
+            <input class="text-in" id="si-name" type="text" placeholder="Source (e.g. Freelance UI)" required />
+            <input class="text-in" id="si-amt" type="number" min="1" step="100" placeholder="Monthly ₹" required />
+            <button class="btn btn-primary" type="submit">+ Add Stream</button>
+          </form>
+        </div>
+
+        <!-- Feature 4 & 5: Daily Transaction Ledger + Search & Filter Bar -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Daily Transaction Ledger</div>
+              <div class="card-sub">Log individual income &amp; expense entries across Bank 1, 2, or 3</div>
+            </div>
+            <span class="badge badge-info" id="ledger-count">0 entries</span>
+          </div>
+
+          <form class="add-form-ledger" id="ledger-form" style="margin-bottom:14px;">
+            <input class="text-in" id="ld-date" type="date" required />
+            <select class="select-in" id="ld-type" aria-label="Transaction type">
+              <option value="Expense">Expense</option>
+              <option value="Income">Income</option>
+            </select>
+            <select class="select-in" id="ld-cat" aria-label="Transaction category">
+              <option value="Essentials">Essentials</option>
+              <option value="Fixed">Fixed</option>
+              <option value="Variable">Variable</option>
+              <option value="Wants">Wants</option>
+              <option value="Investments">Investments</option>
+              <option value="Tax">Tax</option>
+              <option value="Income">Income</option>
+            </select>
+            <select class="select-in" id="ld-bank" aria-label="Bank account">
+              <option value="Bank 1">Bank 1</option>
+              <option value="Bank 2">Bank 2</option>
+              <option value="Bank 3">Bank 3</option>
+            </select>
+            <input class="text-in money" id="ld-amt" type="number" min="1" step="1" placeholder="Amount ₹" required />
+            <input class="text-in" id="ld-note" type="text" placeholder="Note (e.g. Grocery)" />
+            <button class="btn btn-primary" type="submit">+ Log</button>
+          </form>
+
+          <!-- Search & Filter Bar (Feature 5) -->
+          <div style="display:grid; grid-template-columns:1.5fr 0.8fr 0.9fr 0.8fr; gap:8px; margin-bottom:12px;">
+            <input class="text-in" id="lf-search" type="search" placeholder="Search notes or category..." aria-label="Search transactions" />
+            <select class="select-in" id="lf-type" aria-label="Filter by type">
+              <option value="All">All Types</option>
+              <option value="Income">Income</option>
+              <option value="Expense">Expense</option>
+            </select>
+            <select class="select-in" id="lf-cat" aria-label="Filter by category">
+              <option value="All">All Categories</option>
+              <option value="Essentials">Essentials</option>
+              <option value="Fixed">Fixed</option>
+              <option value="Variable">Variable</option>
+              <option value="Wants">Wants</option>
+              <option value="Investments">Investments</option>
+              <option value="Tax">Tax</option>
+              <option value="Income">Income</option>
+            </select>
+            <select class="select-in" id="lf-bank" aria-label="Filter by bank">
+              <option value="All">All Banks</option>
+              <option value="Bank 1">Bank 1</option>
+              <option value="Bank 2">Bank 2</option>
+              <option value="Bank 3">Bank 3</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="compact">
+              <thead>
+                <tr><th>Date</th><th>Type</th><th>Category</th><th>Bank</th><th>Amount</th><th>Note</th><th></th></tr>
+              </thead>
+              <tbody id="ledger-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: BILLS & BUDGETS (Features 7, 8, 12) -->
+      <section class="view" id="view-bills">
+        <div class="grid-2-eq" style="margin-bottom:18px;">
+          <!-- Feature 7: Recurring Bills & Subscriptions Tracker -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Recurring Bills &amp; Subscriptions</div>
+                <div class="card-sub">Track due day, auto-pay, and Paid/Pending status</div>
+              </div>
+              <strong class="money" style="color:var(--bank3);" id="bills-pending-lbl">Pending: ₹0</strong>
+            </div>
+            <div id="bills-list" class="exp-list"></div>
+            <form class="add-form" id="bill-form">
+              <input class="text-in" id="b-name" type="text" placeholder="Bill (e.g. Internet)" required />
+              <input class="text-in" id="b-amt" type="number" min="1" step="1" placeholder="Amount ₹" required />
+              <input class="text-in" id="b-day" type="number" min="1" max="31" placeholder="Due Day" required />
+              <button class="btn btn-primary" type="submit">+ Add</button>
+            </form>
+          </div>
+
+          <!-- Feature 8: Category Budget Caps & Overspend Alerts -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Category Budget Caps</div>
+                <div class="card-sub">Set monthly caps per category — highlights red if exceeded</div>
+              </div>
+            </div>
+            <div id="caps-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+
+        <!-- Feature 12: Bill Split / Reimbursement Tracker -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Bill Split &amp; Reimbursement Tracker (IOUs)</div>
+              <div class="card-sub">Track shared expenses owed back to you</div>
+            </div>
+            <strong class="money" style="color:var(--bank1);" id="iou-owed-lbl">Owed: ₹0</strong>
+          </div>
+          <div id="iou-list" class="exp-list" style="max-height:260px;"></div>
+          <form class="add-form" id="iou-form">
+            <input class="text-in" id="iou-person" type="text" placeholder="Person (e.g. Rahul)" required />
+            <input class="text-in" id="iou-amt" type="number" min="1" step="1" placeholder="Amount ₹" required />
+            <input class="text-in" id="iou-note" type="text" placeholder="For (e.g. Dinner)" />
+            <button class="btn btn-primary" type="submit">+ Add IOU</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 7: WEALTH & DEBT (Features 10, 11) -->
+      <section class="view" id="view-wealth">
+        <!-- Feature 10: Net Worth Snapshot -->
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Net Worth Snapshot</div>
+              <div class="card-sub">Custom Assets + Annual Bank Savings minus Liabilities</div>
+            </div>
+            <div class="hero-num money" style="font-size:1.85rem;" id="nw-total">₹0</div>
+          </div>
+          <div class="grid-2-eq">
+            <div>
+              <div style="font-size:0.82rem; font-weight:800; color:var(--bank2); margin-bottom:8px;">Assets</div>
+              <div id="asset-list" class="exp-list" style="max-height:220px;"></div>
+              <form class="add-form-3" id="asset-form">
+                <input class="text-in" id="as-name" type="text" placeholder="Asset (e.g. Mutual Funds)" required />
+                <input class="text-in" id="as-amt" type="number" min="1" step="500" placeholder="Value ₹" required />
+                <button class="btn btn-primary" type="submit">+ Asset</button>
+              </form>
+            </div>
+            <div>
+              <div style="font-size:0.82rem; font-weight:800; color:var(--exp); margin-bottom:8px;">Liabilities</div>
+              <div id="liab-list" class="exp-list" style="max-height:220px;"></div>
+              <form class="add-form-3" id="liab-form">
+                <input class="text-in" id="lb-name" type="text" placeholder="Liability (e.g. Credit Card)" required />
+                <input class="text-in" id="lb-amt" type="number" min="1" step="500" placeholder="Amount ₹" required />
+                <button class="btn btn-danger" type="submit">+ Liability</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 11: Debt & Loan Payoff Tracker -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Debt &amp; Loan Payoff Tracker</div>
+              <div class="card-sub">Auto-calculates estimated months to payoff using balance, EMI, and interest rate</div>
+            </div>
+          </div>
+          <div id="loans-list" class="exp-list" style="max-height:300px;"></div>
+          <form class="add-form" id="loan-form">
+            <input class="text-in" id="ln-name" type="text" placeholder="Loan (e.g. Car Loan)" required />
+            <input class="text-in" id="ln-bal" type="number" min="1" step="500" placeholder="Balance ₹" required />
+            <input class="text-in" id="ln-emi" type="number" min="1" step="100" placeholder="Monthly EMI ₹" required />
+            <button class="btn btn-primary" type="submit">+ Add Loan</button>
+          </form>
+          <div style="margin-top:8px; font-size:0.74rem; color:var(--muted);">
+            Default annual interest rate applied for new loans: <input class="t-in" id="ln-rate" type="number" min="0" max="60" step="0.5" value="10" aria-label="Default annual interest rate" /> % p.a.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const KEY = "pulsevault_state_v5";
+      const COLORS = ["#fb7185", "#38bdf8", "#fbbf24", "#a78bfa", "#34d399", "#f472b6", "#22d3ee"];
+      const CATEGORIES = ["Fixed", "Variable", "Essentials", "Wants", "Investments", "Tax"];
+      const MONTHS = Array.from({ length: 12 }, (_, i) => `Month ${i + 1}`);
+      const todayISO = () => new Date().toISOString().slice(0, 10);
+
+      const def = () => ({
+        salary: 25000,
+        buffer: 0,
+        splitB2: 60,
+        privacy: false,
+        horizon: 1,
+        catFilter: "All",
+        ratioTargets: { needs: 50, wants: 30, save: 20 },
+        tax: { enabled: false, mode: "pct", value: 0 },
+        expenses: [
+          { id: "e1", name: "EMI", amount: 4500, color: "#fb7185", category: "Fixed" },
+          { id: "e2", name: "Rent", amount: 3500, color: "#38bdf8", category: "Fixed" },
+          { id: "e3", name: "Food", amount: 3500, color: "#fbbf24", category: "Essentials" },
+          { id: "e4", name: "Bills", amount: 2000, color: "#a78bfa", category: "Fixed" },
+          { id: "e5", name: "PF Contribution", amount: 1800, color: "#22d3ee", category: "Investments" },
+          { id: "e6", name: "Transportation", amount: 1000, color: "#34d399", category: "Variable" }
+        ],
+        quickChips: [
+          { id: "qc1", name: "Tea & Snacks", amount: 500, category: "Wants" },
+          { id: "qc2", name: "Gym", amount: 800, category: "Wants" },
+          { id: "qc3", name: "Recharge", amount: 350, category: "Essentials" },
+          { id: "qc4", name: "Outing", amount: 1000, category: "Wants" }
+        ],
+        sideIncomes: [
+          { id: "s1", name: "Freelance Work", amount: 3000 }
+        ],
+        ledger: [
+          { id: "l1", date: todayISO(), type: "Expense", category: "Essentials", bank: "Bank 1", amount: 250, note: "Groceries" }
+        ],
+        bills: [
+          { id: "b1", name: "Wi-Fi Broadband", amount: 799, dueDay: 5, autoPay: true, paid: true },
+          { id: "b2", name: "Mobile Postpaid", amount: 499, dueDay: 15, autoPay: false, paid: false }
+        ],
+        caps: { Fixed: 12000, Variable: 3000, Essentials: 5000, Wants: 3000, Investments: 5000, Tax: 5000 },
+        ious: [
+          { id: "i1", person: "Amit", amount: 650, note: "Movie & Dinner", settled: false }
+        ],
+        assets: [
+          { id: "a1", name: "Mutual Funds", amount: 45000 }
+        ],
+        liabilities: [
+          { id: "lb1", name: "Credit Card Due", amount: 5000 }
+        ],
+        loans: [
+          { id: "ln1", name: "Phone EMI", balance: 18000, emi: 3000, rate: 10 }
+        ],
+        noSpendDays: [1, 2, 4],
+        goals: [
+          { id: "g1", name: "Emergency Buffer", target: 50000, saved: 8700 },
+          { id: "g2", name: "New Laptop", target: 45000, saved: 5000 }
+        ],
+        ov: MONTHS.map(() => ({ bonus: 0, extra: 0, note: "" }))
+      });
+
+      function sanitizeState(raw) {
+        const d = def();
+        if (!raw || typeof raw !== "object") return d;
+        return {
+          salary: Math.max(0, Number(raw.salary) || d.salary),
+          buffer: Math.max(0, Number(raw.buffer) || 0),
+          splitB2: Math.min(100, Math.max(0, raw.splitB2 !== undefined ? Number(raw.splitB2) : 60)),
+          privacy: Boolean(raw.privacy),
+          horizon: [1, 3, 6, 12].includes(Number(raw.horizon)) ? Number(raw.horizon) : 1,
+          catFilter: typeof raw.catFilter === "string" ? raw.catFilter : "All",
+          ratioTargets: raw.ratioTargets && typeof raw.ratioTargets === "object"
+            ? {
+                needs: Math.max(0, Number(raw.ratioTargets.needs) || 50),
+                wants: Math.max(0, Number(raw.ratioTargets.wants) || 30),
+                save: Math.max(0, Number(raw.ratioTargets.save) || 20)
+              }
+            : d.ratioTargets,
+          tax: raw.tax && typeof raw.tax === "object"
+            ? {
+                enabled: Boolean(raw.tax.enabled),
+                mode: raw.tax.mode === "flat" ? "flat" : "pct",
+                value: Math.max(0, Number(raw.tax.value) || 0)
+              }
+            : d.tax,
+          expenses: Array.isArray(raw.expenses)
+            ? raw.expenses.map((e, i) => ({
+                id: String(e.id || `e_${i}`),
+                name: String(e.name || "Expense"),
+                amount: Math.max(0, Number(e.amount) || 0),
+                color: String(e.color || COLORS[i % COLORS.length]),
+                category: CATEGORIES.includes(e.category) ? e.category : "Fixed"
+              }))
+            : d.expenses,
+          quickChips: Array.isArray(raw.quickChips) ? raw.quickChips : d.quickChips,
+          sideIncomes: Array.isArray(raw.sideIncomes) ? raw.sideIncomes : d.sideIncomes,
+          ledger: Array.isArray(raw.ledger) ? raw.ledger : d.ledger,
+          bills: Array.isArray(raw.bills) ? raw.bills : d.bills,
+          caps: raw.caps && typeof raw.caps === "object" ? { ...d.caps, ...raw.caps } : d.caps,
+          ious: Array.isArray(raw.ious) ? raw.ious : d.ious,
+          assets: Array.isArray(raw.assets) ? raw.assets : d.assets,
+          liabilities: Array.isArray(raw.liabilities) ? raw.liabilities : d.liabilities,
+          loans: Array.isArray(raw.loans) ? raw.loans : d.loans,
+          noSpendDays: Array.isArray(raw.noSpendDays) ? raw.noSpendDays : d.noSpendDays,
+          goals: Array.isArray(raw.goals) ? raw.goals : d.goals,
+          ov: Array.isArray(raw.ov) && raw.ov.length === 12
+            ? raw.ov.map((o) => ({
+                bonus: Math.max(0, Number(o?.bonus) || 0),
+                extra: Math.max(0, Number(o?.extra) || 0),
+                note: String(o?.note || "")
+              }))
+            : d.ov
+        };
+      }
+
+      let state = (() => {
+        try { return sanitizeState(JSON.parse(localStorage.getItem(KEY) || "null")); }
+        catch { return def(); }
+      })();
+
+      // Feature 19: In-memory Undo History Stack
+      const history = [];
+      const pushHistory = () => {
+        try {
+          history.push(JSON.stringify(state));
+          if (history.length > 25) history.shift();
+          document.getElementById("undo-btn").disabled = history.length === 0;
+        } catch {}
+      };
+
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+      const inr = (n) => {
+        const v = Math.round(Number(n) || 0);
+        return (v < 0 ? "-" : "") + "₹" + Math.abs(v).toLocaleString("en-IN");
+      };
+      const esc = (s) => { const d = document.createElement("div"); d.textContent = String(s ?? ""); return d.innerHTML; };
+
+      let tt;
+      const toast = (m) => {
+        const el = document.getElementById("toast");
+        el.textContent = m; el.classList.add("show");
+        clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2200);
+      };
+
+      const downloadBlob = (blob, filename) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+
+      function calc() {
+        const salary = Math.max(0, Number(state.salary) || 0);
+        const sideTotal = state.sideIncomes.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        const grossInflow = salary + sideTotal;
+        const taxAmt = state.tax.enabled
+          ? (state.tax.mode === "pct" ? Math.round((grossInflow * Math.min(100, state.tax.value)) / 100) : Math.min(grossInflow, state.tax.value))
+          : 0;
+        const netInflow = Math.max(0, grossInflow - taxAmt);
+
+        const totalExp = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const remaining = netInflow - totalExp;
+        const pool = Math.max(0, remaining);
+        const buffer = Math.min(Math.max(0, Number(state.buffer) || 0), pool);
+        const netSave = pool - buffer;
+        const b2Pct = Math.min(100, Math.max(0, Number(state.splitB2 ?? 60)));
+        const b3Pct = 100 - b2Pct;
+        const b2Amt = Math.round((netSave * b2Pct) / 100);
+        const b3Amt = netSave - b2Amt;
+        const saveRate = netInflow > 0 ? (remaining / netInflow) * 100 : 0;
+        const score = Math.max(10, Math.min(100, Math.round(45 + saveRate * 1.2)));
+
+        let cum = 0;
+        const rows = MONTHS.map((label, i) => {
+          const o = state.ov[i] || { bonus: 0, extra: 0, note: "" };
+          const bonus = Number(o.bonus) || 0;
+          const extra = Number(o.extra) || 0;
+          const mSal = netInflow + bonus;
+          const mExp = totalExp + extra;
+          const mSav = mSal - mExp;
+          const mPool = Math.max(0, mSav);
+          const mB2 = Math.round((mPool * b2Pct) / 100);
+          const mB3 = mPool - mB2;
+          cum += mSav;
+          return { i, label, mSal, bonus, extra, note: o.note || "", mExp, mSav, mB2, mB3, cum };
+        });
+
+        const horizon = (n) => {
+          const slice = rows.slice(0, n);
+          return {
+            b1Exp: slice.reduce((s, r) => s + r.mExp, 0),
+            b2Save: slice.reduce((s, r) => s + r.mB2, 0),
+            b3Save: slice.reduce((s, r) => s + r.mB3, 0),
+            totalSave: slice.reduce((s, r) => s + r.mB2 + r.mB3, 0)
+          };
+        };
+
+        return {
+          salary, sideTotal, grossInflow, taxAmt, netInflow,
+          totalExp, remaining, buffer, b2Pct, b3Pct, b2Amt, b3Amt,
+          saveRate, score, cum, rows, h3: horizon(3), h6: horizon(6), h12: horizon(12)
+        };
+      }
+
+      function render() {
+        const m = calc();
+        document.body.classList.toggle("privacy", state.privacy);
+        document.getElementById("undo-btn").disabled = history.length === 0;
+
+        // Hero
+        document.getElementById("hero-remaining").textContent = inr(m.remaining);
+        document.getElementById("hero-exp").textContent = inr(m.totalExp);
+        document.getElementById("hero-side").textContent = inr(m.sideTotal);
+        document.getElementById("hero-tax-note").textContent = m.taxAmt > 0 ? ` (+ ${inr(m.taxAmt)} tax)` : "";
+        document.getElementById("salary-input").value = m.salary;
+        document.getElementById("pipe-b1").textContent = inr(m.netInflow);
+        document.getElementById("pipe-exp").textContent = "-" + inr(m.totalExp);
+        document.getElementById("pipe-b2-pct").textContent = m.b2Pct + "%";
+        document.getElementById("pipe-b3-pct").textContent = m.b3Pct + "%";
+        document.getElementById("pipe-b2").textContent = inr(m.b2Amt);
+        document.getElementById("pipe-b3").textContent = inr(m.b3Amt);
+
+        // Rail XP
+        document.getElementById("saver-msg").textContent = `Saving ${m.saveRate.toFixed(1)}% of net inflow`;
+        document.getElementById("saver-tier").textContent = m.saveRate >= 35 ? "ELITE SAVER" : m.saveRate >= 20 ? "PRO SAVER" : "BUILDER";
+        document.getElementById("xp-fill").style.width = `${m.score}%`;
+        document.getElementById("health-score").textContent = `${m.score} / 100`;
+
+        // Cockpit numbers
+        document.getElementById("list-total").textContent = `Total: ${inr(m.totalExp)}`;
+        document.getElementById("tug-b2-lbl").textContent = m.b2Pct + "%";
+        document.getElementById("tug-b3-lbl").textContent = m.b3Pct + "%";
+        document.getElementById("tug-b2-amt").textContent = inr(m.b2Amt);
+        document.getElementById("tug-b3-amt").textContent = inr(m.b3Amt);
+        document.getElementById("tug-b2-bar").style.width = m.b2Pct + "%";
+        document.getElementById("tug-b3-bar").style.width = m.b3Pct + "%";
+        document.getElementById("split-slider").value = m.b2Pct;
+        document.getElementById("buffer-slider").value = state.buffer;
+        document.getElementById("daily-safe").textContent = inr(Math.max(0, m.remaining / 30));
+        document.getElementById("yr-total").textContent = inr(m.cum);
+
+        // Vaults
+        document.getElementById("v-b1-amt").textContent = inr(m.totalExp + m.buffer);
+        document.getElementById("v-b1-in").textContent = inr(m.netInflow);
+        document.getElementById("v-b1-exp").textContent = inr(m.totalExp);
+        document.getElementById("v-b1-buf").textContent = inr(m.buffer);
+        document.getElementById("v-b2-amt").textContent = inr(m.b2Amt);
+        document.getElementById("v-b2-pct").textContent = m.b2Pct + "%";
+        document.getElementById("v-b2-yr").textContent = inr(m.b2Amt * 12);
+        document.getElementById("v-b3-amt").textContent = inr(m.b3Amt);
+        document.getElementById("v-b3-pct").textContent = m.b3Pct + "%";
+        document.getElementById("v-b3-yr").textContent = inr(m.b3Amt * 12);
+        document.getElementById("buf-lbl").textContent = inr(m.buffer);
+
+        // Tax UI
+        document.getElementById("tax-enabled").checked = state.tax.enabled;
+        document.getElementById("tax-mode").value = state.tax.mode;
+        document.getElementById("tax-value").value = state.tax.value;
+        document.getElementById("tax-amt-lbl").textContent = "-" + inr(m.taxAmt);
+
+        // Horizon Progress
+        const hN = [1, 3, 6, 12].includes(Number(state.horizon)) ? Number(state.horizon) : 1;
+        const hSlice = m.rows.slice(0, hN);
+        const hSal = hSlice.reduce((s, r) => s + r.mSal, 0);
+        const hExp = hSlice.reduce((s, r) => s + r.mExp, 0);
+        const hB2 = hSlice.reduce((s, r) => s + r.mB2, 0);
+        const hB3 = hSlice.reduce((s, r) => s + r.mB3, 0);
+        const hTotSave = Math.max(1, hB2 + hB3);
+        const expPct = hSal > 0 ? Math.min(100, (hExp / hSal) * 100) : 0;
+        const b2Share = Math.round((hB2 / hTotSave) * 100);
+        const b3Share = 100 - b2Share;
+
+        document.querySelectorAll("#horizon-tabs [data-h]").forEach((btn) => {
+          btn.classList.toggle("btn-primary", Number(btn.dataset.h) === hN);
+        });
+        document.getElementById("cp-b1-val").textContent = inr(hExp);
+        document.getElementById("cp-b1-bar").style.width = `${expPct}%`;
+        document.getElementById("cp-b1-sub").textContent = `${expPct.toFixed(1)}% of ${hN}M inflow spent`;
+        document.getElementById("cp-b2-val").textContent = inr(hB2);
+        document.getElementById("cp-b2-bar").style.width = `${b2Share}%`;
+        document.getElementById("cp-b2-sub").textContent = `${b2Share}% of ${hN}M savings pool`;
+        document.getElementById("cp-b3-val").textContent = inr(hB3);
+        document.getElementById("cp-b3-bar").style.width = `${b3Share}%`;
+        document.getElementById("cp-b3-sub").textContent = `${b3Share}% of ${hN}M savings pool`;
+
+        // Roadmap horizon cards
+        const setH = (prefix, h) => {
+          document.getElementById(`${prefix}-save`).textContent = inr(h.totalSave);
+          document.getElementById(`${prefix}-b1-exp`).textContent = inr(h.b1Exp);
+          document.getElementById(`${prefix}-b23`).textContent = `${inr(h.b2Save)} / ${inr(h.b3Save)}`;
+        };
+        setH("h3", m.h3); setH("h6", m.h6); setH("h12", m.h12);
+
+        renderCatFilters();
+        renderQuickChips();
+        renderExpenses(m);
+        renderRing(m);
+        renderRatio(m);
+        renderBurnRate(m);
+        renderStreak();
+        renderWaterfall(m);
+        renderBars(m);
+        renderTable(m);
+        renderGoals(m);
+        renderSim(m);
+        renderImpact();
+        renderSideIncomes();
+        renderLedger();
+        renderBills();
+        renderCaps();
+        renderIOUs();
+        renderNetWorth(m);
+        renderLoans();
+      }
+
+      function renderCatFilters() {
+        const row = document.getElementById("cat-filter-row");
+        row.innerHTML = "";
+        ["All", ...CATEGORIES].forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quick-chip" + (state.catFilter === c ? " active" : "");
+          btn.textContent = c;
+          btn.addEventListener("click", () => { state.catFilter = c; save(); render(); });
+          row.appendChild(btn);
+        });
+      }
+
+      function renderQuickChips() {
+        const row = document.getElementById("quick-chips-row");
+        row.innerHTML = "";
+        state.quickChips.forEach((q) => {
+          const chip = document.createElement("div");
+          chip.className = "quick-chip";
+          chip.innerHTML = `<span data-qadd="${esc(q.id)}" style="cursor:pointer;">+ ${esc(q.name)} ${inr(q.amount)}</span><span class="chip-del" data-qdel="${esc(q.id)}" title="Remove chip">✕</span>`;
+          row.appendChild(chip);
+        });
+      }
+
+      function renderExpenses(m) {
+        const list = document.getElementById("exp-list");
+        list.innerHTML = "";
+        const filtered = state.catFilter === "All" ? state.expenses : state.expenses.filter((e) => e.category === state.catFilter);
+        if (filtered.length === 0) {
+          list.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:0.8rem;padding:18px;">No expenses in ${esc(state.catFilter)}.</div>`;
+          return;
+        }
+        filtered.forEach((e) => {
+          const pct = m.netInflow > 0 ? ((e.amount / m.netInflow) * 100).toFixed(1) : "0.0";
+          const row = document.createElement("div");
+          row.className = "exp-row";
+          row.innerHTML = `
+            <div class="exp-left">
+              <span class="dot" style="background:${esc(e.color)}"></span>
+              <div style="min-width:0;">
+                <div class="exp-name">${esc(e.name)}</div>
+                <div class="exp-pct"><span class="badge badge-info">${esc(e.category)}</span><span>${pct}% of inflow</span></div>
+              </div>
+            </div>
+            <div class="exp-right">
+              <input class="exp-input money" type="number" min="0" step="50" value="${Number(e.amount) || 0}" data-id="${esc(e.id)}" aria-label="${esc(e.name)} amount" />
+              <button type="button" class="btn btn-danger" style="padding:6px 9px;" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.name)}">✕</button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      function renderRing(m) {
+        const svg = document.getElementById("ring-svg");
+        const leg = document.getElementById("ring-legend");
+        const cap = document.getElementById("ring-caption");
+        svg.innerHTML = ""; leg.innerHTML = "";
+        const total = m.totalExp || 1, r = 64, circ = 2 * Math.PI * r;
+        let off = 0;
+        state.expenses.forEach((e) => {
+          const v = Number(e.amount) || 0; if (v <= 0) return;
+          const pct = v / total, dash = pct * circ;
+          const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          c.setAttribute("cx", "90"); c.setAttribute("cy", "90"); c.setAttribute("r", r);
+          c.setAttribute("fill", "none"); c.setAttribute("stroke", e.color); c.setAttribute("stroke-width", "22");
+          c.setAttribute("stroke-dasharray", `${dash} ${circ - dash}`);
+          c.setAttribute("stroke-dashoffset", -off);
+          c.setAttribute("transform", "rotate(-90 90 90)");
+          c.style.cursor = "pointer";
+          c.addEventListener("mouseenter", () => cap.textContent = `${e.name}: ${inr(v)} (${(pct * 100).toFixed(1)}%)`);
+          c.addEventListener("mouseleave", () => cap.textContent = "Hover any slice to inspect share");
+          svg.appendChild(c);
+          off += dash;
+          const item = document.createElement("div");
+          item.style.cssText = "display:flex;justify-content:space-between;font-size:0.78rem;gap:12px;";
+          item.innerHTML = `<span style="display:flex;align-items:center;gap:6px;"><span class="dot" style="background:${esc(e.color)}"></span>${esc(e.name)}</span><strong class="money">${(pct * 100).toFixed(0)}%</strong>`;
+          leg.appendChild(item);
+        });
+      }
+
+      // Feature 3: 50/30/20 Ratio Analyzer
+      function renderRatio(m) {
+        const needsAmt = state.expenses.filter((e) => ["Fixed", "Essentials", "Tax"].includes(e.category)).reduce((s, e) => s + e.amount, 0);
+        const wantsAmt = state.expenses.filter((e) => ["Variable", "Wants"].includes(e.category)).reduce((s, e) => s + e.amount, 0);
+        const saveAmt = Math.max(0, m.remaining) + state.expenses.filter((e) => e.category === "Investments").reduce((s, e) => s + e.amount, 0);
+        const base = Math.max(1, m.netInflow);
+        const items = [
+          { label: "Needs", actual: (needsAmt / base) * 100, target: state.ratioTargets.needs, color: "var(--bank1)" },
+          { label: "Wants", actual: (wantsAmt / base) * 100, target: state.ratioTargets.wants, color: "var(--bank3)" },
+          { label: "Savings / Inv", actual: (saveAmt / base) * 100, target: state.ratioTargets.save, color: "var(--bank2)" }
+        ];
+        const el = document.getElementById("ratio-bars");
+        el.innerHTML = items.map((it) => `
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px;">
+              <strong>${it.label}</strong>
+              <span class="money">${it.actual.toFixed(1)}% <span style="color:var(--muted);">/ ${it.target}%</span></span>
+            </div>
+            <div class="goal-bar"><div class="goal-fill" style="width:${Math.min(100, it.actual)}%; background:${it.color};"></div></div>
+          </div>
+        `).join("");
+        document.getElementById("tgt-needs").value = state.ratioTargets.needs;
+        document.getElementById("tgt-wants").value = state.ratioTargets.wants;
+        document.getElementById("tgt-save").value = state.ratioTargets.save;
+      }
+
+      // Feature 6: Spending Velocity & Burn Rate Gauge
+      function renderBurnRate(m) {
+        const dayOfMonth = Math.max(1, new Date().getDate());
+        const ledgerExp = state.ledger.filter((l) => l.type === "Expense").reduce((s, l) => s + (Number(l.amount) || 0), 0);
+        const totalSoFar = m.totalExp + ledgerExp;
+        const dailyAvg = totalSoFar / 30;
+        const projected = m.totalExp + (ledgerExp / dayOfMonth) * 30;
+        const diff = m.netInflow - projected;
+        document.getElementById("burn-daily").textContent = inr(dailyAvg);
+        document.getElementById("burn-proj").textContent = inr(projected);
+        document.getElementById("burn-diff").textContent = (diff >= 0 ? "+" : "") + inr(diff);
+        document.getElementById("burn-diff").style.color = diff >= 0 ? "var(--bank2)" : "var(--exp)";
+        const badge = document.getElementById("burn-badge");
+        badge.textContent = diff >= 0 ? "ON TRACK" : "DEFICIT RISK";
+        badge.className = "badge " + (diff >= 0 ? "badge-ok" : "badge-danger");
+      }
+
+      // Feature 15: No-Spend Day Streak Tracker
+      function renderStreak() {
+        const grid = document.getElementById("streak-grid");
+        grid.innerHTML = "";
+        const days = new Set(state.noSpendDays);
+        let best = 0, cur = 0;
+        for (let d = 1; d <= 31; d++) {
+          if (days.has(d)) { cur++; best = Math.max(best, cur); } else { cur = 0; }
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "day-cell" + (days.has(d) ? " nospend" : "");
+          cell.textContent = d;
+          cell.setAttribute("aria-label", `Day ${d} ${days.has(d) ? "no-spend" : "normal spend"}`);
+          cell.addEventListener("click", () => {
+            pushHistory();
+            if (days.has(d)) state.noSpendDays = state.noSpendDays.filter((x) => x !== d);
+            else state.noSpendDays.push(d);
+            save(); renderStreak();
+          });
+          grid.appendChild(cell);
+        }
+        document.getElementById("streak-badge").textContent = `${best} Day Best Streak`;
+      }
+
+      // Feature 13: Cash Flow Waterfall Chart (SVG)
+      function renderWaterfall(m) {
+        const svg = document.getElementById("waterfall-svg");
+        svg.innerHTML = "";
+        const fixedExp = state.expenses.filter((e) => ["Fixed", "Essentials", "Investments"].includes(e.category)).reduce((s, e) => s + e.amount, 0);
+        const varExp = state.expenses.filter((e) => ["Variable", "Wants"].includes(e.category)).reduce((s, e) => s + e.amount, 0);
+        const steps = [
+          { lbl: "Gross", val: m.grossInflow, color: "#38bdf8", type: "abs" },
+          { lbl: "Tax", val: -m.taxAmt, color: "#fb7185", type: "delta" },
+          { lbl: "Fixed", val: -fixedExp, color: "#f472b6", type: "delta" },
+          { lbl: "Variable", val: -varExp, color: "#a78bfa", type: "delta" },
+          { lbl: "Buffer", val: -m.buffer, color: "#94a3b8", type: "delta" },
+          { lbl: "Bank 2", val: m.b2Amt, color: "#34d399", type: "abs" },
+          { lbl: "Bank 3", val: m.b3Amt, color: "#fbbf24", type: "abs" }
+        ];
+        const max = Math.max(m.grossInflow, 1000);
+        const scale = 170 / max;
+        let run = 0;
+        steps.forEach((st, i) => {
+          const x = 40 + i * 116;
+          let yBottom = 0, h = 0;
+          if (st.type === "abs") {
+            h = Math.max(4, Math.abs(st.val) * scale);
+            yBottom = 200;
+            if (i === 0) run = st.val;
+          } else {
+            const next = run + st.val;
+            h = Math.max(4, Math.abs(st.val) * scale);
+            yBottom = 200 - Math.min(run, next) * scale;
+            run = Math.max(0, next);
+          }
+          const y = Math.max(20, yBottom - h);
+          const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          rect.setAttribute("x", x); rect.setAttribute("y", y); rect.setAttribute("width", 72);
+          rect.setAttribute("height", h); rect.setAttribute("rx", 8); rect.setAttribute("fill", st.color);
+          svg.appendChild(rect);
+
+          const vTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          vTxt.setAttribute("x", x + 36); vTxt.setAttribute("y", Math.max(14, y - 6));
+          vTxt.setAttribute("text-anchor", "middle"); vTxt.setAttribute("fill", "#f1f5f9");
+          vTxt.setAttribute("font-size", "11"); vTxt.setAttribute("font-weight", "700");
+          vTxt.textContent = inr(Math.abs(st.val));
+          svg.appendChild(vTxt);
+
+          const lTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          lTxt.setAttribute("x", x + 36); lTxt.setAttribute("y", 224);
+          lTxt.setAttribute("text-anchor", "middle"); lTxt.setAttribute("fill", "#94a3b8");
+          lTxt.setAttribute("font-size", "11"); lTxt.textContent = st.lbl;
+          svg.appendChild(lTxt);
+        });
+      }
+
+      function renderBars(m) {
+        const svg = document.getElementById("bar-svg");
+        svg.innerHTML = "";
+        const max = Math.max(...m.rows.map((r) => r.cum), 10000);
+        m.rows.forEach((r, i) => {
+          const x = 36 + i * 66, h = Math.max(8, (Math.max(0, r.cum) / max) * 155), y = 180 - h;
+          const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          rect.setAttribute("x", x); rect.setAttribute("y", y); rect.setAttribute("width", 42);
+          rect.setAttribute("height", h); rect.setAttribute("rx", 9);
+          rect.setAttribute("fill", i % 2 === 0 ? "#34d399" : "#38bdf8");
+          svg.appendChild(rect);
+          const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          lbl.setAttribute("x", x + 21); lbl.setAttribute("y", 204); lbl.setAttribute("text-anchor", "middle");
+          lbl.setAttribute("fill", "#94a3b8"); lbl.setAttribute("font-size", "11"); lbl.textContent = "M" + (i + 1);
+          svg.appendChild(lbl);
+        });
+      }
+
+      // Feature 16: Monthly Reflection Notes inside 12-Month Map
+      function renderTable(m) {
+        const tb = document.getElementById("map-tbody");
+        tb.innerHTML = "";
+        m.rows.forEach((r) => {
+          const tr = document.createElement("tr");
+          const b1Save = Math.max(0, r.mSav - r.mB2 - r.mB3);
+          tr.innerHTML = `
+            <td><strong>${esc(r.label)}</strong></td>
+            <td class="money" style="color:var(--bank1);">${inr(r.mSal)}</td>
+            <td><input class="t-in money" type="number" min="0" value="${r.bonus}" data-oi="${r.i}" data-of="bonus" aria-label="${esc(r.label)} bonus" /></td>
+            <td class="money" style="color:var(--exp);">${inr(r.mExp)}</td>
+            <td><input class="t-in money" type="number" min="0" value="${r.extra}" data-oi="${r.i}" data-of="extra" aria-label="${esc(r.label)} unexpected cost" /></td>
+            <td class="money" style="color:var(--bank1);">${inr(b1Save)}</td>
+            <td class="money" style="color:var(--bank2);">${inr(r.mB2)}</td>
+            <td class="money" style="color:var(--bank3);">${inr(r.mB3)}</td>
+            <td class="money" style="color:#fff;"><strong>${inr(r.cum)}</strong></td>
+            <td><input class="t-note" type="text" value="${esc(r.note)}" data-oi="${r.i}" data-of="note" placeholder="Reflection note..." aria-label="${esc(r.label)} reflection note" /></td>
+          `;
+          tb.appendChild(tr);
+        });
+      }
+
+      function renderGoals(m) {
+        const el = document.getElementById("goals-list");
+        el.innerHTML = "";
+        const ms = Math.max(1, m.remaining);
+        state.goals.forEach((g) => {
+          const pct = Math.min(100, Math.max(0, (g.saved / Math.max(1, g.target)) * 100));
+          const eta = Math.ceil(Math.max(0, g.target - g.saved) / ms);
+          const div = document.createElement("div");
+          div.className = "goal-card";
+          div.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;gap:8px;">
+              <strong>${esc(g.name)}</strong>
+              <span style="display:flex;align-items:center;gap:8px;">
+                <span style="color:var(--bank1);font-weight:700;">${eta <= 0 ? "Done!" : eta + " mo ETA"}</span>
+                <button type="button" class="btn btn-danger" style="padding:3px 7px;font-size:0.7rem;" data-del-goal="${esc(g.id)}" aria-label="Remove ${esc(g.name)}">✕</button>
+              </span>
+            </div>
+            <div class="goal-bar"><div class="goal-fill" style="width:${pct}%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--muted);">
+              <span class="money">${inr(g.saved)} saved</span>
+              <span class="money">Target ${inr(g.target)}</span>
+            </div>
+          `;
+          el.appendChild(div);
+        });
+      }
+
+      function renderSim(m) {
+        const hike = Number(document.getElementById("sim-hike").value) || 0;
+        const cut = Number(document.getElementById("sim-cut").value) || 0;
+        document.getElementById("sim-hike-lbl").textContent = `+${hike}%`;
+        document.getElementById("sim-cut-lbl").textContent = inr(cut);
+        const sim = (m.netInflow * (1 + hike / 100) - Math.max(0, m.totalExp - cut)) * 12;
+        document.getElementById("sim-total").textContent = inr(sim);
+        document.getElementById("sim-gain").textContent = (sim >= m.cum ? "+" : "") + inr(sim - m.cum);
+      }
+
+      // Feature 17: Annualized & 5-Year Expense Impact
+      function renderImpact() {
+        const tb = document.getElementById("impact-tbody");
+        tb.innerHTML = state.expenses.map((e) => `
+          <tr>
+            <td><strong>${esc(e.name)}</strong></td>
+            <td><span class="badge badge-info">${esc(e.category)}</span></td>
+            <td class="money">${inr(e.amount)}</td>
+            <td class="money">${inr(e.amount * 12)}</td>
+            <td class="money" style="color:var(--bank3);">${inr(e.amount * 36)}</td>
+            <td class="money" style="color:var(--exp);"><strong>${inr(e.amount * 60)}</strong></td>
+          </tr>
+        `).join("");
+      }
+
+      // Feature 1: Secondary / Side Income Streams
+      function renderSideIncomes() {
+        const list = document.getElementById("side-list");
+        const total = state.sideIncomes.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        document.getElementById("side-total-lbl").textContent = `Total: ${inr(total)}/mo`;
+        list.innerHTML = state.sideIncomes.map((x) => `
+          <div class="exp-row">
+            <strong>${esc(x.name)}</strong>
+            <div class="exp-right">
+              <input class="exp-input money" type="number" min="0" step="100" value="${Number(x.amount) || 0}" data-side-id="${esc(x.id)}" aria-label="${esc(x.name)} amount" />
+              <button type="button" class="btn btn-danger" style="padding:6px 9px;" data-side-del="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">✕</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Features 4 & 5: Daily Transaction Ledger + Filter
+      function renderLedger() {
+        const q = (document.getElementById("lf-search").value || "").trim().toLowerCase();
+        const t = document.getElementById("lf-type").value;
+        const c = document.getElementById("lf-cat").value;
+        const b = document.getElementById("lf-bank").value;
+        const filtered = state.ledger.filter((l) => {
+          if (t !== "All" && l.type !== t) return false;
+          if (c !== "All" && l.category !== c) return false;
+          if (b !== "All" && l.bank !== b) return false;
+          if (q && !(String(l.note).toLowerCase().includes(q) || String(l.category).toLowerCase().includes(q))) return false;
+          return true;
+        });
+        document.getElementById("ledger-count").textContent = `${filtered.length} entries`;
+        document.getElementById("ledger-tbody").innerHTML = filtered.map((l) => `
+          <tr>
+            <td>${esc(l.date)}</td>
+            <td><span class="badge ${l.type === "Income" ? "badge-ok" : "badge-danger"}">${esc(l.type)}</span></td>
+            <td><span class="badge badge-info">${esc(l.category)}</span></td>
+            <td>${esc(l.bank)}</td>
+            <td class="money" style="color:${l.type === "Income" ? "var(--bank2)" : "var(--exp)"};"><strong>${l.type === "Income" ? "+" : "-"}${inr(l.amount)}</strong></td>
+            <td>${esc(l.note)}</td>
+            <td><button type="button" class="btn btn-danger" style="padding:4px 8px;" data-ld-del="${esc(l.id)}" aria-label="Delete entry">✕</button></td>
+          </tr>
+        `).join("");
+      }
+
+      // Feature 7: Recurring Bills & Subscriptions
+      function renderBills() {
+        const pending = state.bills.filter((b) => !b.paid).reduce((s, b) => s + (Number(b.amount) || 0), 0);
+        document.getElementById("bills-pending-lbl").textContent = `Pending: ${inr(pending)}`;
+        document.getElementById("bills-list").innerHTML = state.bills.map((b) => `
+          <div class="exp-row">
+            <div style="min-width:0;">
+              <div class="exp-name">${esc(b.name)}</div>
+              <div class="exp-pct">Due Day ${esc(b.dueDay)} • ${b.autoPay ? "Auto-Pay" : "Manual"}</div>
+            </div>
+            <div class="exp-right">
+              <strong class="money">${inr(b.amount)}</strong>
+              <button type="button" class="btn ${b.paid ? "btn-primary" : ""}" style="padding:5px 8px;" data-bill-pay="${esc(b.id)}">${b.paid ? "Paid" : "Pending"}</button>
+              <button type="button" class="btn" style="padding:5px 8px;" data-bill-auto="${esc(b.id)}" title="Toggle Auto-Pay">${b.autoPay ? "⚡" : "○"}</button>
+              <button type="button" class="btn btn-danger" style="padding:5px 8px;" data-bill-del="${esc(b.id)}">✕</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Feature 8: Category Budget Caps & Overspend Alerts
+      function renderCaps() {
+        const el = document.getElementById("caps-list");
+        el.innerHTML = CATEGORIES.map((cat) => {
+          const spent = state.expenses.filter((e) => e.category === cat).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          const cap = Math.max(0, Number(state.caps[cat]) || 0);
+          const pct = cap > 0 ? Math.min(100, (spent / cap) * 100) : 0;
+          const over = cap > 0 && spent > cap;
+          return `
+            <div style="padding:10px; border-radius:12px; background:rgba(6,10,20,0.7); border:1px solid ${over ? "var(--exp)" : "var(--line)"};">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                <strong style="font-size:0.82rem; color:${over ? "var(--exp)" : "#fff"};">${cat} ${over ? "⚠ OVER" : ""}</strong>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="money" style="font-size:0.76rem; color:var(--muted);">${inr(spent)} /</span>
+                  <input class="t-in money" type="number" min="0" step="500" value="${cap}" data-cap="${cat}" aria-label="${cat} budget cap" />
+                </div>
+              </div>
+              <div class="goal-bar"><div class="goal-fill" style="width:${pct}%; background:${over ? "var(--exp)" : "var(--bank2)"};"></div></div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Feature 12: Bill Split / Reimbursement Tracker
+      function renderIOUs() {
+        const owed = state.ious.filter((i) => !i.settled).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+        document.getElementById("iou-owed-lbl").textContent = `Owed: ${inr(owed)}`;
+        document.getElementById("iou-list").innerHTML = state.ious.map((i) => `
+          <div class="exp-row">
+            <div>
+              <div class="exp-name">${esc(i.person)}</div>
+              <div class="exp-pct">${esc(i.note || "Shared expense")}</div>
+            </div>
+            <div class="exp-right">
+              <strong class="money">${inr(i.amount)}</strong>
+              <button type="button" class="btn ${i.settled ? "btn-primary" : ""}" style="padding:5px 8px;" data-iou-toggle="${esc(i.id)}">${i.settled ? "Settled" : "Unpaid"}</button>
+              <button type="button" class="btn btn-danger" style="padding:5px 8px;" data-iou-del="${esc(i.id)}">✕</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Feature 10: Net Worth Snapshot
+      function renderNetWorth(m) {
+        const assets = state.assets.reduce((s, a) => s + (Number(a.amount) || 0), 0) + Math.max(0, m.cum);
+        const liabs = state.liabilities.reduce((s, l) => s + (Number(l.amount) || 0), 0);
+        document.getElementById("nw-total").textContent = inr(assets - liabs);
+
+        document.getElementById("asset-list").innerHTML =
+          `<div class="exp-row"><span style="color:var(--bank2);">12-Mo Projected Bank Savings</span><strong class="money">${inr(Math.max(0, m.cum))}</strong></div>` +
+          state.assets.map((a) => `
+            <div class="exp-row">
+              <strong>${esc(a.name)}</strong>
+              <div class="exp-right">
+                <strong class="money">${inr(a.amount)}</strong>
+                <button type="button" class="btn btn-danger" style="padding:4px 8px;" data-asset-del="${esc(a.id)}">✕</button>
+              </div>
+            </div>
+          `).join("");
+
+        document.getElementById("liab-list").innerHTML = state.liabilities.map((l) => `
+          <div class="exp-row">
+            <strong>${esc(l.name)}</strong>
+            <div class="exp-right">
+              <strong class="money" style="color:var(--exp);">${inr(l.amount)}</strong>
+              <button type="button" class="btn btn-danger" style="padding:4px 8px;" data-liab-del="${esc(l.id)}">✕</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Feature 11: Debt & Loan Payoff Tracker
+      function calcPayoffMonths(balance, emi, annualRate) {
+        const r = (annualRate / 100) / 12;
+        if (emi <= 0) return "∞";
+        if (r === 0) return Math.ceil(balance / emi) + " mo";
+        if (emi <= balance * r) return "EMI < Interest";
+        const n = Math.log(emi / (emi - balance * r)) / Math.log(1 + r);
+        return Math.ceil(n) + " mo";
+      }
+
+      function renderLoans() {
+        document.getElementById("loans-list").innerHTML = state.loans.map((ln) => `
+          <div class="exp-row">
+            <div>
+              <div class="exp-name">${esc(ln.name)}</div>
+              <div class="exp-pct">Balance ${inr(ln.balance)} • EMI ${inr(ln.emi)} • ${esc(ln.rate)}% p.a.</div>
+            </div>
+            <div class="exp-right">
+              <span class="badge badge-warn">Payoff: ${calcPayoffMonths(ln.balance, ln.emi, ln.rate)}</span>
+              <button type="button" class="btn btn-danger" style="padding:5px 8px;" data-loan-del="${esc(ln.id)}">✕</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // --- EVENT LISTENERS (Attached ONCE — fixes duplicate horizon-tabs bug) ---
+      document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((x) => x.classList.toggle("active", x === b));
+        document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + b.dataset.view));
+      }));
+
+      document.querySelectorAll("#horizon-tabs [data-h]").forEach((btn) => btn.addEventListener("click", () => {
+        state.horizon = Number(btn.dataset.h); save(); render();
+      }));
+
+      document.getElementById("salary-input").addEventListener("input", (e) => { state.salary = Math.max(0, Number(e.target.value) || 0); save(); render(); });
+      document.getElementById("preset-25k").addEventListener("click", () => { pushHistory(); state.salary = 25000; save(); render(); });
+      document.getElementById("preset-40k").addEventListener("click", () => { pushHistory(); state.salary = 40000; save(); render(); });
+      document.getElementById("preset-60k").addEventListener("click", () => { pushHistory(); state.salary = 60000; save(); render(); });
+      document.getElementById("split-slider").addEventListener("input", (e) => { state.splitB2 = Number(e.target.value); save(); render(); });
+      document.getElementById("buffer-slider").addEventListener("input", (e) => { state.buffer = Number(e.target.value); save(); render(); });
+
+      // Tax estimator
+      document.getElementById("tax-enabled").addEventListener("change", (e) => { pushHistory(); state.tax.enabled = e.target.checked; save(); render(); });
+      document.getElementById("tax-mode").addEventListener("change", (e) => { pushHistory(); state.tax.mode = e.target.value; save(); render(); });
+      document.getElementById("tax-value").addEventListener("input", (e) => { state.tax.value = Math.max(0, Number(e.target.value) || 0); save(); render(); });
+
+      // Ratio targets
+      ["needs", "wants", "save"].forEach((k) => {
+        document.getElementById(`tgt-${k}`).addEventListener("change", (e) => {
+          state.ratioTargets[k] = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+          save(); renderRatio(calc());
+        });
+      });
+
+      // Expenses
+      document.getElementById("exp-list").addEventListener("input", (e) => {
+        const x = state.expenses.find((i) => i.id === e.target.dataset.id);
+        if (x) { x.amount = Math.max(0, Number(e.target.value) || 0); save(); render(); }
+      });
+      document.getElementById("exp-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-del]");
+        if (!btn) return;
+        pushHistory();
+        state.expenses = state.expenses.filter((i) => i.id !== btn.dataset.del);
+        save(); render(); toast("Expense removed");
+      });
+
+      // Custom quick chips
+      document.getElementById("quick-chips-row").addEventListener("click", (e) => {
+        const addEl = e.target.closest("[data-qadd]");
+        if (addEl) {
+          const q = state.quickChips.find((x) => x.id === addEl.dataset.qadd);
+          if (!q) return;
+          pushHistory();
+          state.expenses.push({ id: "e_" + Date.now(), name: q.name, amount: Number(q.amount), color: COLORS[state.expenses.length % COLORS.length], category: q.category || "Wants" });
+          save(); render(); toast(`Added ${q.name}`);
+          return;
+        }
+        const delEl = e.target.closest("[data-qdel]");
+        if (delEl) {
+          pushHistory();
+          state.quickChips = state.quickChips.filter((x) => x.id !== delEl.dataset.qdel);
+          save(); renderQuickChips(); toast("Quick chip removed");
+        }
+      });
+      document.getElementById("quick-add-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("qa-name").value.trim();
+        const amount = Number(document.getElementById("qa-amt").value) || 0;
+        if (!name || amount <= 0) return;
+        pushHistory();
+        state.quickChips.push({ id: "qc_" + Date.now(), name, amount, category: "Wants" });
+        e.target.reset(); save(); renderQuickChips(); toast("Quick chip saved");
+      });
+
+      document.getElementById("add-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("new-name").value.trim();
+        const amount = Number(document.getElementById("new-amt").value) || 0;
+        const category = document.getElementById("new-cat").value;
+        if (!name || amount <= 0) return;
+        pushHistory();
+        state.expenses.push({ id: "e_" + Date.now(), name, amount, color: COLORS[state.expenses.length % COLORS.length], category });
+        e.target.reset(); save(); render(); toast(`Added ${name}`);
+      });
+
+      // 12-Month Table
+      document.getElementById("map-tbody").addEventListener("change", (e) => {
+        const { oi, of } = e.target.dataset;
+        if (oi === undefined || !of) return;
+        pushHistory();
+        state.ov[Number(oi)][of] = of === "note" ? e.target.value : Math.max(0, Number(e.target.value) || 0);
+        save(); render();
+      });
+
+      // Goals & Sim
+      document.getElementById("goals-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-del-goal]");
+        if (!btn) return;
+        pushHistory();
+        state.goals = state.goals.filter((g) => g.id !== btn.dataset.delGoal);
+        save(); render(); toast("Goal removed");
+      });
+      document.getElementById("goal-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("g-name").value.trim();
+        const target = Number(document.getElementById("g-amt").value) || 0;
+        if (!name || target <= 0) return;
+        pushHistory();
+        state.goals.push({ id: "g_" + Date.now(), name, target, saved: 0 });
+        e.target.reset(); save(); render(); toast("Goal added");
+      });
+      ["sim-hike", "sim-cut"].forEach((id) => document.getElementById(id).addEventListener("input", () => renderSim(calc())));
+
+      // Side incomes
+      document.getElementById("side-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("si-name").value.trim();
+        const amount = Number(document.getElementById("si-amt").value) || 0;
+        if (!name || amount <= 0) return;
+        pushHistory();
+        state.sideIncomes.push({ id: "s_" + Date.now(), name, amount });
+        e.target.reset(); save(); render(); toast("Income stream added");
+      });
+      document.getElementById("side-list").addEventListener("input", (e) => {
+        const x = state.sideIncomes.find((i) => i.id === e.target.dataset.sideId);
+        if (x) { x.amount = Math.max(0, Number(e.target.value) || 0); save(); render(); }
+      });
+      document.getElementById("side-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-side-del]");
+        if (!btn) return;
+        pushHistory();
+        state.sideIncomes = state.sideIncomes.filter((i) => i.id !== btn.dataset.sideDel);
+        save(); render(); toast("Income stream removed");
+      });
+
+      // Ledger
+      document.getElementById("ld-date").value = todayISO();
+      document.getElementById("ledger-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const amount = Number(document.getElementById("ld-amt").value) || 0;
+        if (amount <= 0) return;
+        pushHistory();
+        state.ledger.unshift({
+          id: "l_" + Date.now(),
+          date: document.getElementById("ld-date").value || todayISO(),
+          type: document.getElementById("ld-type").value,
+          category: document.getElementById("ld-cat").value,
+          bank: document.getElementById("ld-bank").value,
+          amount,
+          note: document.getElementById("ld-note").value.trim()
+        });
+        document.getElementById("ld-amt").value = "";
+        document.getElementById("ld-note").value = "";
+        save(); render(); toast("Transaction logged");
+      });
+      document.getElementById("ledger-tbody").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-ld-del]");
+        if (!btn) return;
+        pushHistory();
+        state.ledger = state.ledger.filter((l) => l.id !== btn.dataset.ldDel);
+        save(); render(); toast("Entry deleted");
+      });
+      ["lf-search", "lf-type", "lf-cat", "lf-bank"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderLedger);
+      });
+
+      // Bills
+      document.getElementById("bill-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("b-name").value.trim();
+        const amount = Number(document.getElementById("b-amt").value) || 0;
+        const dueDay = Math.min(31, Math.max(1, Number(document.getElementById("b-day").value) || 1));
+        if (!name || amount <= 0) return;
+        pushHistory();
+        state.bills.push({ id: "b_" + Date.now(), name, amount, dueDay, autoPay: false, paid: false });
+        e.target.reset(); save(); renderBills(); toast("Bill added");
+      });
+      document.getElementById("bills-list").addEventListener("click", (e) => {
+        const pay = e.target.closest("[data-bill-pay]");
+        if (pay) { pushHistory(); const b = state.bills.find((x) => x.id === pay.dataset.billPay); if (b) b.paid = !b.paid; save(); renderBills(); return; }
+        const auto = e.target.closest("[data-bill-auto]");
+        if (auto) { pushHistory(); const b = state.bills.find((x) => x.id === auto.dataset.billAuto); if (b) b.autoPay = !b.autoPay; save(); renderBills(); return; }
+        const del = e.target.closest("[data-bill-del]");
+        if (del) { pushHistory(); state.bills = state.bills.filter((x) => x.id !== del.dataset.billDel); save(); renderBills(); }
+      });
+
+      // Caps
+      document.getElementById("caps-list").addEventListener("change", (e) => {
+        const cat = e.target.dataset.cap;
+        if (!cat) return;
+        state.caps[cat] = Math.max(0, Number(e.target.value) || 0);
+        save(); renderCaps();
+      });
+
+      // IOUs
+      document.getElementById("iou-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const person = document.getElementById("iou-person").value.trim();
+        const amount = Number(document.getElementById("iou-amt").value) || 0;
+        const note = document.getElementById("iou-note").value.trim();
+        if (!person || amount <= 0) return;
+        pushHistory();
+        state.ious.push({ id: "i_" + Date.now(), person, amount, note, settled: false });
+        e.target.reset(); save(); renderIOUs(); toast("IOU added");
+      });
+      document.getElementById("iou-list").addEventListener("click", (e) => {
+        const tog = e.target.closest("[data-iou-toggle]");
+        if (tog) { pushHistory(); const i = state.ious.find((x) => x.id === tog.dataset.iouToggle); if (i) i.settled = !i.settled; save(); renderIOUs(); return; }
+        const del = e.target.closest("[data-iou-del]");
+        if (del) { pushHistory(); state.ious = state.ious.filter((x) => x.id !== del.dataset.iouDel); save(); renderIOUs(); }
+      });
+
+      // Net Worth
+      document.getElementById("asset-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("as-name").value.trim();
+        const amount = Number(document.getElementById("as-amt").value) || 0;
+        if (!name || amount <= 0) return;
+        pushHistory();
+        state.assets.push({ id: "a_" + Date.now(), name, amount });
+        e.target.reset(); save(); renderNetWorth(calc()); toast("Asset added");
+      });
+      document.getElementById("asset-list").addEventListener("click", (e) => {
+        const del = e.target.closest("[data-asset-del]");
+        if (!del) return;
+        pushHistory(); state.assets = state.assets.filter((x) => x.id !== del.dataset.assetDel); save(); renderNetWorth(calc());
+      });
+      document.getElementById("liab-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("lb-name").value.trim();
+        const amount = Number(document.getElementById("lb-amt").value) || 0;
+        if (!name || amount <= 0) return;
+        pushHistory();
+        state.liabilities.push({ id: "lb_" + Date.now(), name, amount });
+        e.target.reset(); save(); renderNetWorth(calc()); toast("Liability added");
+      });
+      document.getElementById("liab-list").addEventListener("click", (e) => {
+        const del = e.target.closest("[data-liab-del]");
+        if (!del) return;
+        pushHistory(); state.liabilities = state.liabilities.filter((x) => x.id !== del.dataset.liabDel); save(); renderNetWorth(calc());
+      });
+
+      // Loans
+      document.getElementById("loan-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("ln-name").value.trim();
+        const balance = Number(document.getElementById("ln-bal").value) || 0;
+        const emi = Number(document.getElementById("ln-emi").value) || 0;
+        const rate = Math.max(0, Number(document.getElementById("ln-rate").value) || 0);
+        if (!name || balance <= 0 || emi <= 0) return;
+        pushHistory();
+        state.loans.push({ id: "ln_" + Date.now(), name, balance, emi, rate });
+        e.target.reset(); save(); renderLoans(); toast("Loan added");
+      });
+      document.getElementById("loans-list").addEventListener("click", (e) => {
+        const del = e.target.closest("[data-loan-del]");
+        if (!del) return;
+        pushHistory(); state.loans = state.loans.filter((x) => x.id !== del.dataset.loanDel); save(); renderLoans();
+      });
+
+      // Rail actions
+      document.getElementById("privacy-btn").addEventListener("click", () => { state.privacy = !state.privacy; save(); render(); toast(state.privacy ? "Privacy ON" : "Privacy OFF"); });
+      document.getElementById("undo-btn").addEventListener("click", () => {
+        if (!history.length) return;
+        state = sanitizeState(JSON.parse(history.pop()));
+        save(); render(); toast("Last action undone");
+      });
+      document.getElementById("reset-btn").addEventListener("click", () => { pushHistory(); state = def(); save(); render(); toast("Defaults restored"); });
+      document.getElementById("backup-btn").addEventListener("click", () => {
+        downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), "PulseVault_Backup.json");
+        toast("JSON backup saved");
+      });
+      document.getElementById("import-btn").addEventListener("click", () => document.getElementById("import-file").click());
+      document.getElementById("import-file").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            pushHistory();
+            state = sanitizeState(JSON.parse(String(reader.result)));
+            save(); render(); toast("Backup restored");
+          } catch { toast("Invalid JSON file"); }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById("csv-btn").addEventListener("click", () => {
+        const m = calc();
+        const csv = [["Month","Inflow (B1)","Bonus","B1 Expense","Unexpected","B1 Save","B2 Save","B3 Save","Cumulative","Note"],
+          ...m.rows.map((r) => [r.label, r.mSal, r.bonus, r.mExp, r.extra, Math.max(0, r.mSav - r.mB2 - r.mB3), r.mB2, r.mB3, r.cum, `"${String(r.note).replace(/"/g, '""')}"`])
+        ].map((r) => r.join(",")).join("\n");
+        downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "PulseVault_12Month.csv");
+        toast("CSV exported");
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
